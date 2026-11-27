@@ -157,7 +157,12 @@ jobs:
       - name: Prepare YouTube iPA
         id: prepare_youtube
         run: |
-          wget "$YOUTUBE_URL" --quiet -O main/YouTube.ipa
+          # Private asset via Bearer auth support
+          if [[ "$YOUTUBE_URL" == https://api.github.com/* ]]; then
+            curl -fsSL -H "Authorization: Bearer $YT_TOKEN" -H "Accept: application/octet-stream" "$YOUTUBE_URL" -o main/YouTube.ipa
+          else
+            wget "$YOUTUBE_URL" --quiet -O main/YouTube.ipa
+          fi
           cd main
           mv YouTube.ipa YouTube.zip
           unzip -q YouTube.zip
@@ -167,6 +172,7 @@ jobs:
 
         env:
           YOUTUBE_URL: ${{ env.URL_YT }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
 
       - name: Restore FFmpegKit cache
         id: ffmpeg_cache
